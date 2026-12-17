@@ -1,15 +1,19 @@
 # Digital Product Agency + FDE
 
-An agent skill for understanding what is holding a website or web app back, deciding what to keep or change, and turning those decisions into verifiable work.
+A five-skill Claude plugin that turns website and fulfillment problems into evidence-backed audits, prioritized plans, and scoped fixes.
 
 **Created by [Faisal Alabdulaziz](https://github.com/faisal-fahad-alabdulaziz).**
 
-## Get the skill
+## Get the latest release
 
-[View the first public preview](https://github.com/faisal-fahad-alabdulaziz/digital-product-agency-fde/releases/tag/v0.1.0-preview) and download `Digital-Product-Agency-FDE-Upgrade.zip` under **Assets**. Extract it and follow the README inside. The package includes the skill, six playbooks, two synthetic examples, and 12 documented evaluation cases.
+[Download v0.5.0](https://github.com/faisal-fahad-alabdulaziz/digital-product-agency-fde/releases/tag/v0.5.0). Under **Assets**, choose `digital-product-agency-fde-v0.5.0.plugin`, not the automatic GitHub archive. The package includes setup and upgrade notes.
 
-## Try it
+- **Web:** Audit, improve, design, or implement a site. Site Doctor traces defects in authorized source and checks expected output before and after a fix.
+- **Operations:** Use configurable calculators for SLA, labor, inventory, and losses, with synthetic fixtures and root-cause templates.
+- **Handoff:** Record verification, rollback, and feedback. Publishing is separate from editing.
 
-> Audit this bilingual website on mobile. Stay read-only. Show three improvements, the evidence for each, and what should stay as it is.
+> Try: “Review this Arabic–English site on mobile. Stay read-only, and show what to keep, what to fix first, and what evidence supports each recommendation.”
 
-This is a preview: the package structure passed validation; host installation and behavioral outcomes have not been verified.
+**Verification:** 25 tests passed locally; 2 browser tests were skipped. Installation in Claude was not verified.
+
+[Earlier public preview](https://github.com/faisal-fahad-alabdulaziz/digital-product-agency-fde/releases/tag/v0.1.0-preview)
