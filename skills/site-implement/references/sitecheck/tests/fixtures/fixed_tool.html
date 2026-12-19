@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Late orders table</title></head>
+<body>
+<h1>جدول أسباب التأخير</h1>
+<h2>Upload</h2>
+<label for="file">ملف التصدير / Export file</label>
+<input type="file" id="file">
+<button id="run">احسب</button>
+<div id="msg" role="status"></div>
+<table id="result"></table>
+<footer id="ver">v1.1.0</footer>
+<script>
+const RULES = { version: "1.0", nightStart: 22, nightEnd: 8, p: 60 };   // editable rules
+function parse(text){ return text.trim().split(/\r?\n/).slice(1).map(l=>l.split(',')); }
+function percentileLinear(xs, p){ const s=[...xs].sort((a,b)=>a-b); const pos=(p/100)*(s.length-1); const lo=Math.floor(pos), hi=Math.ceil(pos); return s[lo]+(pos-lo)*(s[hi]-s[lo]); }
+function classify(rows){
+  const late = rows.filter(r => r[1] === 'Y');
+  const out = {"HRX / Vendor Inbound Operational Pressure":0,"High Order Volume During Peak Time":0,"All Pickers Engaged with Active Orders":0,"Needs review":0};
+  const day = [];
+  late.forEach(r => {
+    const h = new Date(r[2].replace(' ','T')).getHours();
+    if (h >= RULES.nightStart || h < RULES.nightEnd) out["HRX / Vendor Inbound Operational Pressure"]++;
+    else if (r[3] === undefined || r[3].trim() === '') out["Needs review"]++;
+    else day.push(Number(r[3]));
+  });
+  const thr = percentileLinear(day, RULES.p);
+  day.forEach(v => { if (v > thr) out["High Order Volume During Peak Time"]++; else out["All Pickers Engaged with Active Orders"]++; });
+  return out;
+}
+document.getElementById('run').onclick = () => {
+  const f = document.getElementById('file').files[0];
+  const msg = document.getElementById('msg');
+  if (!f) { msg.textContent = 'اختر ملف / Choose a file'; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const out = classify(parse(r.result));
+      const t = document.getElementById('result'); t.textContent = '';
+      const head = t.insertRow(); ['Root Cause','Count'].forEach(x => { const c = document.createElement('th'); c.textContent = x; head.appendChild(c); });
+      for (const k in out) { const tr = t.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = out[k]; }
+    } catch (e) { msg.textContent = 'خطأ في الملف / File error: ' + e.message; }
+  };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>

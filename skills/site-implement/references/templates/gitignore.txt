@@ -1,0 +1,20 @@
+# Save as .gitignore in the project root before the first push
+.env
+.env.*
+*.pem
+*.key
+*credentials*.json
+service-account*.json
+node_modules/
+.vercel/
+.wrangler/
+dist/
+build/
+.DS_Store
+Thumbs.db
+# real data never goes to the repo; keep synthetic samples in /samples instead
+data/
+*.xlsx
+*.xls
+*.db
+*.sqlite

@@ -1,0 +1,6 @@
+picker,shift,units,hours
+p1,Morning,800,5
+p2,Morning,100,0.5
+p3,Evening,700,4
+p4,Evening,50,0
+p5,Evening,,3

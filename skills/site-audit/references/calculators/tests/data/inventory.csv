@@ -1,0 +1,9 @@
+sku,expected,counted,from_bin,to_bin,bridge
+S1,10,8,P-1-C01,P-1-V02,
+S2,5,5,P-1-V01,P-1-V01,
+S3,20,17,P-1-C03,P-1-C07,
+S4,4,1,TSX-PBLM-1,P-1-V09,
+S5,6,4,P-1-V05,P-1-V06,Shorts RT
+S6,3,0,P-1-V01,P-1-V02,
+S7,2,3,P-1-F01,P-1-F02,
+S8,,1,P-1-V01,P-1-V01,

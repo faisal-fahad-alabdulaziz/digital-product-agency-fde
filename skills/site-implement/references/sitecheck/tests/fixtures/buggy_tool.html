@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><title>Late orders table</title></head>
+<body>
+<h1>جدول أسباب التأخير</h1>
+<h3>Upload</h3>
+<input type="file" id="file">
+<input type="text" id="note" placeholder="ملاحظة">
+<button id="run">احسب</button>
+<div id="msg"></div>
+<table id="result"></table>
+<div id="msg"></div>
+<script>
+function parse(text){ return text.trim().split(/\r?\n/).slice(1).map(l=>l.split(',')); }
+function classify(rows){
+  const late = rows.filter(r => r[1] === 'Y');
+  const out = {"HRX / Vendor Inbound Operational Pressure":0,"High Order Volume During Peak Time":0,"All Pickers Engaged with Active Orders":0,"Needs review":0};
+  const day = [];
+  late.forEach(r => {
+    const h = new Date(r[2].replace(' ','T')).getHours();
+    if (h >= 22 || h < 8) out["HRX / Vendor Inbound Operational Pressure"]++; else day.push(Number(r[3]));
+  });
+  const avg = day.reduce((a,b)=>a+b,0)/day.length;   // threshold
+  day.forEach(v => { if (v > avg) out["High Order Volume During Peak Time"]++; else out["All Pickers Engaged with Active Orders"]++; });
+  console.log(out);
+  return out;
+}
+document.getElementById('run').onclick = () => {
+  const f = document.getElementById('file').files[0];
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const out = classify(parse(r.result));
+      let html = '<tr><th>Root Cause</th><th>Count</th></tr>';
+      for (const k in out) html += '<tr><td>' + k + '</td><td>' + out[k] + '</td></tr>';
+      document.getElementById('result').innerHTML = html;
+    } catch (e) {}
+  };
+  r.readAsText(f);
+};
+</script>
+</body>
+</html>
