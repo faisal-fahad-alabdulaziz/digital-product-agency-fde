@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "_about": "Example only: a three-cause method used in one dark store. Replace labels, windows and percentile settings with your site's agreed method.",
+  "id_col": "order_id",
+  "filter": {
+    "is_late_slam_v2": "Y"
+  },
+  "review_label": "Needs review",
+  "rules": [
+    {
+      "type": "time_window",
+      "col": "picklist_created",
+      "start": "22:00",
+      "end": "08:00",
+      "label": "HRX / Vendor Inbound Operational Pressure"
+    },
+    {
+      "type": "percentile_split",
+      "name": "daytime_volume",
+      "col": "hour_volume",
+      "p": 60,
+      "method": "linear",
+      "population": "remaining",
+      "above": "High Order Volume During Peak Time",
+      "at_or_below": "All Pickers Engaged with Active Orders"
+    }
+  ]
+}

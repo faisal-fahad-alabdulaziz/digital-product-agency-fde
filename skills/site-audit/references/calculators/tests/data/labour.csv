@@ -1,0 +1,5 @@
+employee_id,shift,scheduled_hours,worked_hours,productive_hours,overtime_hours,units,absent
+E1,Morning,8,9,7,1,1120,N
+E2,Morning,8,8,6,0,900,N
+E3,Night,8,0,0,0,0,Y
+E4,Night,8,10,8,2,1200,N

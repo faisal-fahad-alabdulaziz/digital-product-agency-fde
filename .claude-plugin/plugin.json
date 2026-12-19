@@ -1,0 +1,32 @@
+{
+  "name": "digital-product-agency-fde",
+  "version": "0.6.1",
+  "description": "Audit, fix, plan, build and publish websites and web tools (GitHub + Vercel or Cloudflare Pages chosen by use, verified live), and run warehouse and dark-store operations: tested KPI calculators, real root cause, the tool that removes it, and how to sustain it. Reverse-engineers your own site to find and fix the faulty line. Read-only by default; nothing published or sent without your request.",
+  "author": {
+    "name": "Faisal Fahad Alabdulaziz"
+  },
+  "keywords": [
+    "accessibility",
+    "arabic",
+    "architecture",
+    "audit",
+    "cloudflare-pages",
+    "dark-store",
+    "defensive-review",
+    "deploy",
+    "github",
+    "implementation",
+    "inventory",
+    "kpi",
+    "operations",
+    "publish",
+    "root-cause",
+    "rtl",
+    "sla",
+    "ux",
+    "vercel",
+    "warehouse",
+    "web-app",
+    "website"
+  ]
+}

@@ -1,0 +1,986 @@
+{
+  "_about": "A-Z operations KPI library for warehouses, fulfilment centres and dark stores. Every definition, parameter and column name is editable: copy this file, change what your site measures differently, and record the change in the change log. Standard column names per section are listed in 'columns_expected'; map your own headers with --map or a 'columns' block.",
+  "version": "1.1",
+  "params": {
+    "putaway_target_h": 4,
+    "dispatch_grace_min": 0,
+    "hourly_rate_sar": 0,
+    "ot_multiplier": 1.5,
+    "total_cost_sar": 0,
+    "incident_rate_base_hours": 200000
+  },
+  "sections": {
+    "inbound": {
+      "columns_expected": [
+        "po_id",
+        "asn_qty",
+        "received_qty",
+        "damaged_qty",
+        "received_at",
+        "putaway_at",
+        "unit_cost"
+      ],
+      "derived": [
+        {
+          "name": "dock_to_stock_h",
+          "type": "duration_hours",
+          "start": "received_at",
+          "end": "putaway_at"
+        },
+        {
+          "name": "asn_gap_units",
+          "type": "expr",
+          "expr": "abs(received_qty - asn_qty)"
+        },
+        {
+          "name": "inbound_damage_value",
+          "type": "expr",
+          "expr": "damaged_qty * unit_cost"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "Receiving accuracy %",
+          "unit": "%",
+          "scale": 100,
+          "definition": "lines where received = ASN / all lines",
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "received_qty",
+                "==col",
+                "asn_qty"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "received_qty",
+                "not_blank"
+              ],
+              [
+                "asn_qty",
+                "not_blank"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "ASN variance units",
+          "unit": "units",
+          "value": {
+            "agg": "sum",
+            "col": "asn_gap_units"
+          }
+        },
+        {
+          "name": "Inbound damage %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "damaged_qty"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "received_qty"
+          }
+        },
+        {
+          "name": "Inbound damage value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "inbound_damage_value"
+          }
+        },
+        {
+          "name": "Dock-to-stock median (h)",
+          "unit": "h",
+          "value": {
+            "agg": "median",
+            "col": "dock_to_stock_h"
+          }
+        },
+        {
+          "name": "Dock-to-stock P90 (h)",
+          "unit": "h",
+          "value": {
+            "agg": "p90",
+            "col": "dock_to_stock_h"
+          }
+        },
+        {
+          "name": "Putaway within target %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "dock_to_stock_h",
+                "<=",
+                "$putaway_target_h"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "dock_to_stock_h",
+                "not_blank"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "inventory": {
+      "columns_expected": [
+        "sku",
+        "bin",
+        "expected",
+        "counted",
+        "unit_cost"
+      ],
+      "derived": [
+        {
+          "name": "variance_units",
+          "type": "expr",
+          "expr": "counted - expected"
+        },
+        {
+          "name": "loss_units",
+          "type": "expr",
+          "expr": "max(0, expected - counted)"
+        },
+        {
+          "name": "gain_units",
+          "type": "expr",
+          "expr": "max(0, counted - expected)"
+        },
+        {
+          "name": "loss_value",
+          "type": "expr",
+          "expr": "max(0, expected - counted) * unit_cost"
+        },
+        {
+          "name": "net_variance_value",
+          "type": "expr",
+          "expr": "(counted - expected) * unit_cost"
+        },
+        {
+          "name": "abs_variance_units",
+          "type": "expr",
+          "expr": "abs(counted - expected)"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "Inventory record accuracy %",
+          "unit": "%",
+          "scale": 100,
+          "definition": "lines where counted = expected / counted lines",
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "counted",
+                "==col",
+                "expected"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "counted",
+                "not_blank"
+              ],
+              [
+                "expected",
+                "not_blank"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Shrinkage units",
+          "unit": "units",
+          "value": {
+            "agg": "sum",
+            "col": "loss_units"
+          }
+        },
+        {
+          "name": "Shrinkage %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "loss_units"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "expected"
+          }
+        },
+        {
+          "name": "Gain units",
+          "unit": "units",
+          "value": {
+            "agg": "sum",
+            "col": "gain_units"
+          }
+        },
+        {
+          "name": "Shrinkage value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "loss_value"
+          }
+        },
+        {
+          "name": "Net variance value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "net_variance_value"
+          }
+        },
+        {
+          "name": "Absolute variance %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "abs_variance_units"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "expected"
+          }
+        }
+      ]
+    },
+    "waste_expiry": {
+      "columns_expected": [
+        "sku",
+        "disposed_qty",
+        "reason",
+        "unit_cost",
+        "units_sold"
+      ],
+      "derived": [
+        {
+          "name": "disposed_value",
+          "type": "expr",
+          "expr": "disposed_qty * unit_cost"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "Disposed units",
+          "unit": "units",
+          "value": {
+            "agg": "sum",
+            "col": "disposed_qty"
+          }
+        },
+        {
+          "name": "Disposed value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "disposed_value"
+          }
+        },
+        {
+          "name": "Expired value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "disposed_value",
+            "where": [
+              [
+                "reason",
+                "in",
+                [
+                  "Expired",
+                  "expired",
+                  "Expiry"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Damaged value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "disposed_value",
+            "where": [
+              [
+                "reason",
+                "in",
+                [
+                  "Damaged",
+                  "damaged",
+                  "Damage"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Waste % of units sold",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "disposed_qty"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "units_sold"
+          }
+        }
+      ]
+    },
+    "orders_outbound": {
+      "columns_expected": [
+        "order_id",
+        "created_at",
+        "promised_at",
+        "dispatched_at",
+        "units_ordered",
+        "units_picked",
+        "mispick_units",
+        "cancelled"
+      ],
+      "derived": [
+        {
+          "name": "dispatch_late_min",
+          "type": "duration_minutes",
+          "start": "promised_at",
+          "end": "dispatched_at"
+        },
+        {
+          "name": "order_cycle_min",
+          "type": "duration_minutes",
+          "start": "created_at",
+          "end": "dispatched_at"
+        },
+        {
+          "name": "correct_units",
+          "type": "expr",
+          "expr": "units_picked - mispick_units"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "On-time dispatch %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "dispatch_late_min",
+                "<=",
+                "$dispatch_grace_min"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "dispatch_late_min",
+                "not_blank"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Unit fill rate %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "units_picked"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "units_ordered"
+          }
+        },
+        {
+          "name": "Order fill rate %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "units_picked",
+                "==col",
+                "units_ordered"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "units_picked",
+                "not_blank"
+              ],
+              [
+                "units_ordered",
+                "not_blank"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "OTIF %",
+          "unit": "%",
+          "scale": 100,
+          "definition": "on time AND complete / orders with both values",
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "dispatch_late_min",
+                "<=",
+                "$dispatch_grace_min"
+              ],
+              [
+                "units_picked",
+                "==col",
+                "units_ordered"
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count",
+            "where": [
+              [
+                "dispatch_late_min",
+                "not_blank"
+              ],
+              [
+                "units_picked",
+                "not_blank"
+              ],
+              [
+                "units_ordered",
+                "not_blank"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Pick accuracy %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "correct_units"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "units_picked"
+          }
+        },
+        {
+          "name": "Order cycle time median (min)",
+          "unit": "min",
+          "value": {
+            "agg": "median",
+            "col": "order_cycle_min"
+          }
+        },
+        {
+          "name": "Order cycle time P90 (min)",
+          "unit": "min",
+          "value": {
+            "agg": "p90",
+            "col": "order_cycle_min"
+          }
+        },
+        {
+          "name": "Cancellation rate %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "cancelled",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count"
+          }
+        },
+        {
+          "name": "Orders",
+          "unit": "orders",
+          "value": {
+            "agg": "distinct",
+            "col": "order_id"
+          }
+        },
+        {
+          "name": "Cost per order",
+          "unit": "SAR",
+          "definition": "total_cost_sar parameter / distinct orders (set the parameter)",
+          "numerator": {
+            "agg": "const",
+            "value": "$total_cost_sar"
+          },
+          "denominator": {
+            "agg": "distinct",
+            "col": "order_id"
+          }
+        }
+      ]
+    },
+    "labour": {
+      "columns_expected": [
+        "employee_id",
+        "shift",
+        "scheduled_hours",
+        "worked_hours",
+        "productive_hours",
+        "overtime_hours",
+        "units",
+        "absent"
+      ],
+      "derived": [
+        {
+          "name": "ot_cost",
+          "type": "expr",
+          "expr": "overtime_hours * hourly_rate_sar * ot_multiplier"
+        },
+        {
+          "name": "ot_premium_cost",
+          "type": "expr",
+          "expr": "overtime_hours * hourly_rate_sar * (ot_multiplier - 1)"
+        },
+        {
+          "name": "idle_hours",
+          "type": "expr",
+          "expr": "worked_hours - productive_hours"
+        },
+        {
+          "name": "idle_cost",
+          "type": "expr",
+          "expr": "(worked_hours - productive_hours) * hourly_rate_sar"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "UPH (units per productive hour)",
+          "unit": "units/h",
+          "numerator": {
+            "agg": "sum",
+            "col": "units"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "productive_hours"
+          }
+        },
+        {
+          "name": "Utilisation %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "productive_hours"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "worked_hours"
+          }
+        },
+        {
+          "name": "Absenteeism %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "absent",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count"
+          }
+        },
+        {
+          "name": "Overtime % of worked hours",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "overtime_hours"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "worked_hours"
+          }
+        },
+        {
+          "name": "Overtime pay (full)",
+          "unit": "SAR",
+          "definition": "overtime_hours x hourly_rate_sar x ot_multiplier (hourly_rate_sar = base rate)",
+          "value": {
+            "agg": "sum",
+            "col": "ot_cost"
+          }
+        },
+        {
+          "name": "Overtime premium cost",
+          "unit": "SAR",
+          "definition": "extra cost above base pay: overtime_hours x hourly_rate_sar x (ot_multiplier - 1)",
+          "value": {
+            "agg": "sum",
+            "col": "ot_premium_cost"
+          }
+        },
+        {
+          "name": "Schedule adherence %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "worked_hours"
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "scheduled_hours"
+          }
+        },
+        {
+          "name": "Headcount",
+          "unit": "people",
+          "value": {
+            "agg": "distinct",
+            "col": "employee_id"
+          }
+        },
+        {
+          "name": "Idle hours",
+          "unit": "h",
+          "value": {
+            "agg": "sum",
+            "col": "idle_hours"
+          }
+        },
+        {
+          "name": "Idle cost",
+          "unit": "SAR",
+          "definition": "(worked - productive hours) x base rate",
+          "value": {
+            "agg": "sum",
+            "col": "idle_cost"
+          }
+        }
+      ]
+    },
+    "returns_rtv": {
+      "columns_expected": [
+        "return_id",
+        "qty",
+        "reason",
+        "restockable",
+        "unit_cost"
+      ],
+      "derived": [
+        {
+          "name": "write_off_value",
+          "type": "expr",
+          "expr": "qty * unit_cost"
+        }
+      ],
+      "kpis": [
+        {
+          "name": "Returned units",
+          "unit": "units",
+          "value": {
+            "agg": "sum",
+            "col": "qty"
+          }
+        },
+        {
+          "name": "Restock rate %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "sum",
+            "col": "qty",
+            "where": [
+              [
+                "restockable",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "qty"
+          }
+        },
+        {
+          "name": "Write-off value (not restockable)",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "write_off_value",
+            "where": [
+              [
+                "restockable",
+                "not_in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "equipment": {
+      "columns_expected": [
+        "device_id",
+        "down_minutes",
+        "incident"
+      ],
+      "kpis": [
+        {
+          "name": "Device downtime (min)",
+          "unit": "min",
+          "value": {
+            "agg": "sum",
+            "col": "down_minutes"
+          }
+        },
+        {
+          "name": "Device incidents",
+          "unit": "incidents",
+          "value": {
+            "agg": "count_if",
+            "where": [
+              [
+                "incident",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "name": "Devices with incidents",
+          "unit": "devices",
+          "value": {
+            "agg": "distinct",
+            "col": "device_id",
+            "where": [
+              [
+                "incident",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "safety": {
+      "columns_expected": [
+        "hours_worked",
+        "recordable_incident",
+        "lost_time_incident"
+      ],
+      "kpis": [
+        {
+          "name": "Recordable incident rate (per 200k h)",
+          "unit": "per 200k h",
+          "scale": "$incident_rate_base_hours",
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "recordable_incident",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "hours_worked"
+          }
+        },
+        {
+          "name": "Lost-time incident rate (per 200k h)",
+          "unit": "per 200k h",
+          "scale": "$incident_rate_base_hours",
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "lost_time_incident",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "sum",
+            "col": "hours_worked"
+          }
+        }
+      ]
+    },
+    "space": {
+      "columns_expected": [
+        "bin",
+        "occupied"
+      ],
+      "kpis": [
+        {
+          "name": "Bin occupancy %",
+          "unit": "%",
+          "scale": 100,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "occupied",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "count"
+          }
+        }
+      ]
+    },
+    "customer": {
+      "columns_expected": [
+        "order_id",
+        "complaint",
+        "refund_sar"
+      ],
+      "kpis": [
+        {
+          "name": "Complaints per 1,000 orders",
+          "unit": "per 1k",
+          "scale": 1000,
+          "numerator": {
+            "agg": "count_if",
+            "where": [
+              [
+                "complaint",
+                "in",
+                [
+                  "Y",
+                  "Yes",
+                  "1",
+                  "TRUE",
+                  "True"
+                ]
+              ]
+            ]
+          },
+          "denominator": {
+            "agg": "distinct",
+            "col": "order_id"
+          }
+        },
+        {
+          "name": "Refunds value",
+          "unit": "SAR",
+          "value": {
+            "agg": "sum",
+            "col": "refund_sar"
+          }
+        }
+      ]
+    }
+  }
+}

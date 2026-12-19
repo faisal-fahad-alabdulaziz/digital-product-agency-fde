@@ -1,0 +1,6 @@
+sku,bin,expected,counted,unit_cost,zone
+S1,P-1-C01,10,8,4,Chiller
+S2,P-1-V01,5,5,10,Ambient
+S3,P-1-V02,20,23,1,Ambient
+S4,P-1-F01,6,,7,Freezer
+S5,P-1-C02,4,1,2.5,Chiller

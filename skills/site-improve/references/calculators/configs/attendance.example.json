@@ -1,0 +1,7 @@
+{
+  "version": "1.0",
+  "_about": "Example: 8 regular hours, 60 min unpaid break, 10 min grace. Use your contract and HR rules.",
+  "shift_hours": 8,
+  "break_minutes": 60,
+  "late_grace_minutes": 10
+}

@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "_about": "Example bin convention: zone letter right after 'P-1-' (C = chiller, F = freezer, V = ambient). Replace with your site's convention.",
+  "rules": [
+    {
+      "type": "zone_change",
+      "from_col": "from_bin",
+      "to_col": "to_bin",
+      "zone_regex": "^P-1-([A-Z])",
+      "groups": [
+        [
+          "C",
+          "F"
+        ],
+        [
+          "V"
+        ]
+      ],
+      "label": "Temp Zone Issue"
+    },
+    {
+      "type": "same_zone",
+      "from_col": "from_bin",
+      "to_col": "to_bin",
+      "zone_regex": "^P-1-([A-Z])",
+      "zones": [
+        "C"
+      ],
+      "label": "Attached Expiry Date (likely date change)",
+      "suggested": true
+    },
+    {
+      "type": "field_regex",
+      "col": "from_bin",
+      "pattern": "PBLM",
+      "label": "Problem Bin"
+    }
+  ]
+}
